@@ -1,3 +1,5 @@
+import { profile } from "./profile";
+
 export function Signature() {
   return (
     <h1 className="signature">
@@ -27,7 +29,7 @@ export function Signature() {
           d="M92 134C155 116 266 111 333 121C305 121 255 127 230 136"
         />
       </svg>
-      <span className="role">Video editor &amp; colorist</span>
+      <span className="role">{profile.role}</span>
     </h1>
   );
 }

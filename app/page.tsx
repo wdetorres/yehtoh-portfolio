@@ -1,19 +1,10 @@
 import Image from "next/image";
+import { clients } from "../content/clients.json";
 import { Contact } from "./contact";
 import { Gallery } from "./gallery";
+import { profile } from "./profile";
 import { Signature } from "./signature";
-
-const clients = [
-  ["sm-store", "The SM Store"],
-  ["sugar-kids", "Sugar Kids"],
-  ["sprint", "Sprint"],
-  ["salvatore-mann", "Salvatore Mann"],
-  ["milanos", "Milanos"],
-  ["travel-basic", "Travel Basic"],
-  ["tough-kids", "Tough Kids"],
-  ["parisian", "Parisian"],
-  ["grab", "Grab"],
-] as const;
+import { loadStills } from "./stills";
 
 function Header() {
   return (
@@ -25,17 +16,17 @@ function Header() {
         <a
           className="brand flex items-center"
           href="#top"
-          aria-label="Vincent Ivan Resare, Yehtoh home"
+          aria-label={`${profile.name}, Yehtoh home`}
         >
           <Image
             alt=""
             width={34}
             height={34}
-            src="/images/yehtoh.webp"
+            src={profile.avatar}
             unoptimized
             loading="eager"
           />
-          <span>Vincent Ivan Resare</span>
+          <span>{profile.name}</span>
         </a>
         <div className="nav-links flex items-center">
           <a href="#works">Works</a>
@@ -55,15 +46,9 @@ function Clients() {
       </h2>
       <div className="client-band">
         <ul className="wrap logos">
-          {clients.map(([slug, name]) => (
-            <li key={slug} className="relative">
-              <Image
-                src={`/clients/${slug}.webp`}
-                alt={name}
-                className="object-contain"
-                fill
-                unoptimized
-              />
+          {clients.map(({ logo, name }) => (
+            <li key={logo} className="relative">
+              <Image src={logo} alt={name} className="object-contain" fill unoptimized />
             </li>
           ))}
         </ul>
@@ -73,14 +58,15 @@ function Clients() {
 }
 
 const portrait = {
-  src: "/images/vincent.webp",
+  src: profile.portrait,
   className: "object-cover",
   fill: true,
   sizes: "(max-width: 640px) 160vw, (max-width: 1440px) 100vw, 1440px",
   quality: 85,
 };
 
-export default function Home() {
+export default async function Home() {
+  const stills = await loadStills();
   return (
     <>
       <Header />
@@ -90,17 +76,13 @@ export default function Home() {
             <Image {...portrait} alt="" loading="eager" />
           </div>
           <div className="portrait-window">
-            <Image {...portrait} alt="Vincent smiling on a palm-lined city street" preload />
+            <Image {...portrait} alt={profile.portraitAlt} preload />
           </div>
           <Signature />
         </div>
         <div className="wrap">
-          <p className="intro">
-            For the past four years, I’ve helped clients turn raw footage and scattered ideas
-            into stories. From the first cut to the final color, I want you to feel something
-            when you watch.
-          </p>
-          <Gallery />
+          <p className="intro">{profile.bio}</p>
+          <Gallery stills={stills} />
         </div>
         <Clients />
         <Contact />

@@ -1,6 +1,7 @@
 import Image from "next/image";
-import { useRef, useState } from "react";
-import type { Sample, Still } from "./stills";
+import { type CSSProperties, useRef, useState } from "react";
+import type { Sample } from "./palette";
+import type { Still } from "./stills";
 import { drawWaveform } from "./waveform";
 
 function rgbLabel(hex: string) {
@@ -32,7 +33,10 @@ export function FrameStudy({ still, clean }: { still: Still; clean: boolean }) {
   const active = clean ? null : (preview ?? pinned);
 
   return (
-    <figure className={still.portrait ? "study vertical" : "study horizontal"}>
+    <figure
+      className={still.aspect < 1 ? "study vertical" : "study horizontal"}
+      style={{ "--aspect": still.aspect } as CSSProperties}
+    >
       <div className="print">
         {status === "error" ? (
           <p role="alert" className="text-center">
@@ -45,7 +49,7 @@ export function FrameStudy({ still, clean }: { still: Still; clean: boolean }) {
           <div className="photograph">
             {status === "loading" && <span role="status">Loading still…</span>}
             <Image
-              src={`/stills/${still.id}.webp`}
+              src={still.image}
               alt={still.alt}
               fill
               unoptimized
@@ -68,7 +72,7 @@ export function FrameStudy({ still, clean }: { still: Still; clean: boolean }) {
       <figcaption hidden={clean} data-waveform={showWaveform}>
         <div className="grade-note">
           <h2>{still.title}</h2>
-          <p>{still.note}</p>
+          {still.note && <p>{still.note}</p>}
         </div>
         <div className="study-tools">
           <div className="study-switch">
@@ -98,7 +102,7 @@ export function FrameStudy({ still, clean }: { still: Still; clean: boolean }) {
             <div className="swatches">
               {still.palette.map((sample) => (
                 <button
-                  key={sample.hex}
+                  key={`${sample.x},${sample.y}`}
                   type="button"
                   aria-label={`Locate ${sample.hex} in the frame`}
                   aria-pressed={pinned === sample}

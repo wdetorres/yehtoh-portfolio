@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { type Touch, useRef, useState } from "react";
 import { FrameStudy } from "./frame-study";
-import { featuredRows, stills } from "./stills";
+import type { Still } from "./stills";
 
 function revealThumbnail(node: HTMLButtonElement | null) {
   if (!node) return;
@@ -13,7 +13,10 @@ function revealThumbnail(node: HTMLButtonElement | null) {
   node.scrollIntoView({ inline: "center", block: "nearest" });
 }
 
-export function Gallery() {
+export function Gallery({ stills }: { stills: Still[] }) {
+  const selected = stills.filter((still) => still.featured);
+  const featured = (selected.length ? selected : stills).slice(0, 8);
+  const featuredRows = [featured.slice(0, 4), featured.slice(4)].filter((row) => row.length);
   const viewer = useRef<HTMLDialogElement>(null);
   const touch = useRef<Touch | null>(null);
   const [index, setIndex] = useState<number | null>(null);
@@ -52,37 +55,42 @@ export function Gallery() {
             >
               <path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z" />
             </svg>
-            View all {stills.length} stills
+            View all {stills.length} {stills.length === 1 ? "still" : "stills"}
           </button>
         </div>
-        {featuredRows.map((row, rowIndex) => (
-          <div key={row[0].id} className="work-row">
-            {row.map((still, columnIndex) => {
-              const { id, alt, portrait } = still;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  className={portrait ? "frame portrait" : "frame landscape"}
-                  onClick={() => open(rowIndex * row.length + columnIndex)}
-                  aria-haspopup="dialog"
-                >
-                  <span className="sr-only">Enlarge </span>
-                  <Image
-                    src={`/stills/${id}.webp`}
-                    alt={alt}
-                    fill
-                    sizes={
-                      portrait
-                        ? "(max-width: 640px) 46vw, (max-width: 1150px) 26vw, 290px"
-                        : "(max-width: 640px) 92vw, (max-width: 1150px) 41vw, 450px"
-                    }
-                  />
-                </button>
-              );
-            })}
-          </div>
-        ))}
+        {featuredRows.map((row, rowIndex) => {
+          const shape = row.map(({ aspect }) => (aspect < 1 ? "P" : "L")).join("");
+          const mirrored = shape === (rowIndex === 0 ? "PPLL" : "LLPP");
+          return (
+            <div key={row[0].image} className={mirrored ? "work-row" : "work-row mixed"}>
+              {row.map((still) => {
+                const { image, alt, aspect } = still;
+                const portrait = aspect < 1;
+                return (
+                  <button
+                    key={image}
+                    type="button"
+                    className={portrait ? "frame portrait" : "frame landscape"}
+                    onClick={() => open(stills.indexOf(still))}
+                    aria-haspopup="dialog"
+                  >
+                    <span className="sr-only">Enlarge </span>
+                    <Image
+                      src={image}
+                      alt={alt}
+                      fill
+                      sizes={
+                        portrait
+                          ? "(max-width: 640px) 46vw, (max-width: 1150px) 26vw, 290px"
+                          : "(max-width: 640px) 92vw, (max-width: 1150px) 41vw, 450px"
+                      }
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          );
+        })}
       </section>
       <dialog
         className="viewer"
@@ -171,12 +179,12 @@ export function Gallery() {
                 if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
               }}
             >
-              <FrameStudy key={stills[index].id} still={stills[index]} clean={clean} />
+              <FrameStudy key={stills[index].image} still={stills[index]} clean={clean} />
             </div>
             <div className="thumbnails" hidden={clean}>
-              {stills.map(({ id, alt }, position) => (
+              {stills.map(({ image, alt }, position) => (
                 <button
-                  key={id}
+                  key={image}
                   ref={!clean && position === index ? revealThumbnail : null}
                   type="button"
                   aria-current={position === index}
@@ -185,13 +193,7 @@ export function Gallery() {
                   onClick={() => setIndex(position)}
                   className="thumbnail relative"
                 >
-                  <Image
-                    src={`/stills/${id}.webp`}
-                    alt=""
-                    fill
-                    sizes="64px"
-                    className="object-cover"
-                  />
+                  <Image src={image} alt="" fill sizes="64px" className="object-cover" />
                 </button>
               ))}
             </div>

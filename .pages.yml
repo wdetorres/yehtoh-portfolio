@@ -1,0 +1,174 @@
+media:
+  - name: stills
+    label: Still images
+    input: public/stills
+    output: /stills
+    extensions: [jpg, jpeg, png, webp]
+    rename: random
+    maxsize: 10MB
+  - name: logos
+    label: Client logos
+    input: public/clients
+    output: /clients
+    extensions: [png, webp, jpg, jpeg]
+    rename: random
+    maxsize: 2MB
+  - name: photos
+    label: Profile images
+    input: public/images
+    output: /images
+    extensions: [jpg, jpeg, png, webp]
+    rename: random
+    maxsize: 5MB
+
+content:
+  - name: gallery
+    label: Stills
+    type: file
+    path: content/gallery.json
+    operations: false
+    fields:
+      - name: stills
+        label: Gallery order
+        description: "Add a still here, choose its image and save. Drag entries to reorder. The first eight marked Featured appear on the homepage. All stills appear in the viewer."
+        type: object
+        required: true
+        list:
+          min: 1
+          collapsible:
+            collapsed: true
+            summary: "{index}. {title}"
+        fields:
+          - name: title
+            label: Still title
+            type: string
+            required: true
+            options: { maxlength: 42 }
+          - name: image
+            label: Still
+            description: "Upload a web-ready JPG, PNG or WebP up to 10 MB. Use a public export with private metadata removed. The website samples five colors automatically."
+            type: image
+            required: true
+            options: { media: stills }
+          - name: featured
+            label: Featured
+            description: "Show on the homepage. If none are marked, the first eight are shown."
+            type: boolean
+            default: false
+          - name: alt
+            label: Image description
+            description: "Describe the scene in one sentence for screen readers."
+            type: string
+            required: true
+          - name: note
+            label: Color grading note
+            description: "Optional. What stands out about the color or light?"
+            type: text
+            options: { maxlength: 150 }
+
+  - name: profile
+    label: Profile and contact
+    type: file
+    path: content/profile.json
+    operations: false
+    fields:
+      - name: name
+        label: Display name
+        type: string
+        options: { maxlength: 35 }
+        required: true
+      - name: role
+        label: Role under the signature
+        type: string
+        required: true
+        options: { maxlength: 32 }
+      - name: bio
+        label: Introduction
+        type: text
+        required: true
+        options: { maxlength: 400 }
+      - name: email
+        label: Public email
+        type: string
+        required: true
+        pattern:
+          regex: '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+          message: Enter an email address.
+      - name: phone
+        label: Phone
+        type: string
+        description: "Optional. Include the country code."
+        pattern: '^(?:\+?[0-9 ()-]{6,24})?$'
+      - name: instagram
+        label: Instagram username
+        type: string
+        description: "Optional. Enter the username without the @."
+        pattern: "^(?:[A-Za-z0-9_.]{1,30})?$"
+      - name: facebook
+        label: Facebook profile URL
+        description: "Leave blank to link to a Facebook search for your name."
+        type: string
+        pattern:
+          regex: '^(?:https://(www\.)?facebook\.com/[^\s]+)?$'
+          message: Enter a full https://www.facebook.com/ profile URL.
+      - name: avatar
+        label: Header avatar
+        type: image
+        required: true
+        options: { media: photos }
+      - name: portrait
+        label: Opening photo
+        type: image
+        required: true
+        options: { media: photos }
+      - name: portraitAlt
+        label: Opening photo description
+        type: string
+        required: true
+      - name: closing
+        label: Contact photo
+        type: image
+        required: true
+        options: { media: photos }
+      - name: closingAlt
+        label: Contact photo description
+        type: string
+        required: true
+      - name: shareImage
+        label: Social preview image
+        description: "Use a landscape image, ideally 1200 × 630."
+        type: image
+        required: true
+        options: { media: photos }
+      - name: description
+        label: Search and social preview description
+        type: text
+        required: true
+        options: { maxlength: 180 }
+
+  - name: clients
+    label: Clients
+    type: file
+    path: content/clients.json
+    operations: false
+    fields:
+      - name: clients
+        label: Client logos
+        description: "Drag entries to change the order. Logos appear on black."
+        type: object
+        required: true
+        list:
+          min: 1
+          collapsible:
+            collapsed: true
+            summary: "{index}. {name}"
+        fields:
+          - name: name
+            label: Client name
+            type: string
+            required: true
+          - name: logo
+            label: Logo
+            type: image
+            required: true
+            options: { media: logos }

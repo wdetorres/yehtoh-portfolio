@@ -96,6 +96,10 @@ button {
   min-height: 44px;
 }
 
+.brand span {
+  overflow-wrap: anywhere;
+}
+
 .nav-links {
   gap: clamp(1.25rem, 3vw, 2.5rem);
   font-size: 0.875rem;
@@ -284,6 +288,24 @@ h2 {
   aspect-ratio: 9 / 16;
 }
 
+/* Preserve the curated rows and accommodate any order an editor chooses. */
+.work-row.mixed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.mixed .frame {
+  flex: 1 1 0;
+  max-height: 30rem;
+  min-height: 12rem;
+}
+
+.mixed .landscape {
+  flex-grow: 2;
+  aspect-ratio: 16 / 9;
+}
+
 .frame img {
   object-fit: cover;
   transition: transform 650ms var(--ease-out);
@@ -341,12 +363,15 @@ h2 {
   align-items: center;
   min-height: 44px;
   width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   transition: color 180ms;
 }
 
 .contact-links a span:first-child {
   color: #aaa89e;
   font-size: 0.8125rem;
+  flex: none;
   width: 6rem;
 }
 
@@ -483,6 +508,15 @@ h2 {
   .landscape {
     grid-column: span 2;
     aspect-ratio: 16 / 9;
+  }
+
+  .mixed .portrait {
+    flex-basis: 40%;
+  }
+
+  .mixed .landscape {
+    flex-basis: 100%;
+    min-height: auto;
   }
 
   .view-all {

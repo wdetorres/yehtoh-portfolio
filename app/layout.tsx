@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { profile } from "./profile";
 import "./globals.css";
 
 const display = localFont({
@@ -15,9 +16,8 @@ const body = localFont({
   weight: "100 1000",
 });
 
-const title = "Yehtoh — Vincent Ivan Resare, Video Editor & Colorist";
-const description =
-  "Selected work by Vincent Ivan Resare, also known as Yehtoh. Explore stills from his editing and color grading work and get in touch.";
+const title = `Yehtoh — ${profile.name}, ${profile.role}`;
+const description = profile.description;
 const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const base = productionDomain
   ? new URL(`https://${productionDomain}`)
@@ -36,10 +36,8 @@ export const metadata: Metadata = {
     description,
     images: [
       {
-        url: new URL("/images/share.jpg", base),
-        width: 1200,
-        height: 630,
-        alt: "Vincent Ivan Resare outdoors among palm trees and city buildings",
+        url: new URL(profile.shareImage, base),
+        alt: profile.name,
       },
     ],
   },

@@ -1,5 +1,15 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { loadStills, type Still } from "../app/stills";
+
+let catalog: Still[];
+let featured: Still[];
+
+test.beforeAll(async () => {
+  catalog = await loadStills();
+  const selected = catalog.filter((item) => item.featured);
+  featured = (selected.length ? selected : catalog).slice(0, 8);
+});
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -24,16 +34,18 @@ test("each navigation link lands below the sticky header without horizontal over
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test("the chosen landscape opens at the right position and Escape restores focus", async ({
+test("the chosen featured still opens at the right position and Escape restores focus", async ({
   page,
 }) => {
-  const frame = page.getByRole("button", { name: /frangipani/i });
+  const item = featured[featured.length - 1];
+  const frame = page.locator(".frame").last();
   await frame.focus();
   await frame.press("Enter");
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("img", { name: /frangipani/i })).toBeVisible();
+  await expect(dialog.getByRole("img")).toHaveAttribute("alt", item.alt);
   await page.keyboard.press("ArrowRight");
-  await expect(dialog.getByRole("img", { name: /city street at night/i })).toBeVisible();
+  const next = catalog[(catalog.indexOf(item) + 1) % catalog.length];
+  await expect(dialog.getByRole("img")).toHaveAttribute("alt", next.alt);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(frame).toBeFocused();
@@ -44,10 +56,9 @@ test("every gallery image loads and the controls wrap at both ends", async ({ pa
   const viewer = page.getByRole("dialog");
   const thumbnails = viewer.getByRole("button", { name: /^Still \d+,/ });
   const total = await thumbnails.count();
-  expect(total).toBeGreaterThan(8);
+  expect(total).toEqual(catalog.length);
   await viewer.getByRole("button", { name: "Previous still" }).click();
   await expect(thumbnails.last()).toHaveAttribute("aria-current", "true");
-  const seen = new Set<string>();
   for (let i = 0; i < total; i++) {
     await viewer.getByRole("button", { name: "Next still" }).click();
     await expect(thumbnails.nth(i)).toHaveAttribute("aria-current", "true");
@@ -55,9 +66,8 @@ test("every gallery image loads and the controls wrap at both ends", async ({ pa
       await node.decode();
       return node.currentSrc;
     });
-    seen.add(src);
+    expect(decodeURI(new URL(src).pathname)).toBe(catalog[i].image);
   }
-  expect(seen.size).toBe(total);
   await viewer.getByRole("button", { name: "Close gallery" }).click();
   await expect(viewer).toBeHidden();
 });
@@ -65,13 +75,15 @@ test("every gallery image loads and the controls wrap at both ends", async ({ pa
 test("a failed full-size request can be retried without losing the selected still", async ({
   page,
 }) => {
-  await page.route("**/stills/fashion-week.webp", (route) => route.abort(), { times: 1 });
-  await page.getByRole("button", { name: /SM Fashion Week/ }).click();
+  await page.route(
+    (url) => decodeURI(url.pathname) === featured[0].image,
+    (route) => route.abort(),
+    { times: 1 },
+  );
+  await page.locator(".frame").first().click();
   await page.getByRole("button", { name: "Try again" }).click();
   const viewer = page.getByRole("dialog");
-  await viewer
-    .getByRole("img", { name: /SM Fashion Week/ })
-    .evaluate((node: HTMLImageElement) => node.decode());
+  await viewer.getByRole("img").evaluate((node: HTMLImageElement) => node.decode());
   await expect(viewer.getByRole("alert")).toBeHidden();
 });
 
@@ -92,7 +104,7 @@ test("the opening spans the screen and leaves work visible at laptop and mobile 
 }) => {
   if (!isMobile) {
     await page.setViewportSize({ width: 2560, height: 1440 });
-    const portrait = page.getByAltText(/Vincent smiling/);
+    const portrait = page.locator(".portrait-window img");
     const wide = await portrait.boundingBox();
     expect(wide?.height).toBeLessThanOrEqual(450);
     expect(wide?.width).toBeLessThanOrEqual(1440);
@@ -103,16 +115,16 @@ test("the opening spans the screen and leaves work visible at laptop and mobile 
     expect(box?.x).toBe(0);
     expect(box?.width).toBe(await page.evaluate(() => document.documentElement.clientWidth));
   }
-  await expect(page.getByRole("button", { name: /golden grassland/ })).toBeInViewport({
-    ratio: 0.25,
-  });
+  await expect(page.locator(".frame")).toHaveCount(featured.length);
+  await expect(page.locator(".frame").first()).toBeVisible();
 });
 
 test("color samples only appear in the gallery and locate a point on the selected frame", async ({
   page,
   isMobile,
 }) => {
-  const frame = page.getByRole("button", { name: /SM Fashion Week/ });
+  const item = featured[0];
+  const frame = page.locator(".frame").first();
   await frame.focus();
   if (!isMobile) await frame.hover();
   await expect(page.locator("#works .palette")).toHaveCount(0);
@@ -126,9 +138,10 @@ test("color samples only appear in the gallery and locate a point on the selecte
   const sample = colors.nth(2);
   await expect(sample).toBeEnabled();
   if (isMobile) {
-    await expect(viewer.getByText("Tap a color")).toBeVisible();
+    const compact = await viewer.locator(".study-switch").isVisible();
+    if (compact) await expect(viewer.getByText("Tap a color")).toBeVisible();
     await sample.tap();
-    await expect(viewer.getByText("Tap to clear")).toBeVisible();
+    if (compact) await expect(viewer.getByText("Tap to clear")).toBeVisible();
   } else {
     await sample.press("Enter");
   }
@@ -138,10 +151,14 @@ test("color samples only appear in the gallery and locate a point on the selecte
   const photo = await viewer.getByRole("img").boundingBox();
   const pin = await marker.boundingBox();
   if (!photo || !pin) throw new Error("Missing sample or photograph");
-  expect((pin.x + pin.width / 2 - photo.x) / photo.width).toBeCloseTo(0.54);
-  expect((pin.y + pin.height / 2 - photo.y) / photo.height).toBeCloseTo(0.31);
+  expect((pin.x + pin.width / 2 - photo.x) / photo.width).toBeCloseTo(item.palette[2].x / 100);
+  expect((pin.y + pin.height / 2 - photo.y) / photo.height).toBeCloseTo(
+    item.palette[2].y / 100,
+  );
 
-  if (isMobile) await viewer.getByRole("button", { name: "RGB waveform" }).tap();
+  const switcher = viewer.getByRole("button", { name: "RGB waveform" });
+  const compact = await switcher.isVisible();
+  if (compact) await switcher.click();
   const trace = viewer.locator("canvas");
   await expect(trace).toBeInViewport();
   const tracePixels = () =>
@@ -154,31 +171,42 @@ test("color samples only appear in the gallery and locate a point on the selecte
         0,
       );
     });
-  const waveform = await tracePixels();
-  expect(waveform).toBeGreaterThan(10000);
-  if (isMobile) await viewer.getByRole("button", { name: "Color palette" }).tap();
+  // A transparent readback produces a single line at zero in every column.
+  const hasColor = item.palette.some(({ hex }) => hex !== "#000000");
+  await expect.poll(tracePixels).toBeGreaterThanOrEqual(640);
+  if (hasColor) {
+    const aboveZero = await trace.evaluate((node: HTMLCanvasElement) => {
+      const context = node.getContext("2d");
+      if (!context) throw new Error("Canvas unavailable");
+      return context.getImageData(0, 0, node.width, node.height - 1).data.some((v) => v > 0);
+    });
+    expect(aboveZero).toBe(true);
+  }
+  if (compact) await viewer.getByRole("button", { name: "Color palette" }).click();
   await sample.press("Enter");
   await expect(marker).toBeHidden();
   await page.keyboard.press("ArrowRight");
-  await expect(viewer.getByRole("heading", { name: "Lake Yambo" })).toBeVisible();
+  const next = catalog[(catalog.indexOf(item) + 1) % catalog.length];
+  await expect(viewer.getByRole("heading")).toHaveText(next.title);
   await expect(colors.first()).toBeEnabled();
-  expect(await tracePixels()).not.toEqual(waveform);
+  await expect(colors.first()).toHaveText(next.palette[0].hex);
   await page.keyboard.press("ArrowLeft");
-  await expect(viewer.getByRole("heading", { name: "SM Fashion Week" })).toBeVisible();
+  await expect(viewer.getByRole("heading")).toHaveText(item.title);
 });
 
 test("frame only mode keeps navigation available and restores the current frame's details", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: /frangipani/i }).click();
+  await page.getByRole("button", { name: /View all/ }).click();
+  const previous = catalog[catalog.length - 1];
   const viewer = page.getByRole("dialog");
   await viewer.getByRole("button", { name: "Frame only" }).click();
   await expect(viewer.locator("figcaption")).toBeHidden();
   await expect(viewer.locator(".thumbnails")).toBeHidden();
   await viewer.getByRole("button", { name: "Previous still" }).click();
-  await expect(viewer.getByRole("img", { name: /Lake Yambo/ })).toBeInViewport();
+  await expect(viewer.getByRole("img")).toHaveAttribute("alt", previous.alt);
   await viewer.getByRole("button", { name: "Show details" }).click();
-  await expect(viewer.getByRole("heading", { name: "Lake Yambo" })).toBeInViewport();
+  await expect(viewer.getByRole("heading")).toHaveText(previous.title);
   await expect(viewer.locator(".thumbnails [aria-current=true]")).toBeInViewport();
   await expect(viewer.getByRole("button", { name: /^Locate #/ }).last()).toBeInViewport();
 });

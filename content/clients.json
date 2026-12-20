@@ -1,0 +1,40 @@
+{
+  "clients": [
+    {
+      "name": "The SM Store",
+      "logo": "/clients/sm-store.webp"
+    },
+    {
+      "name": "Sugar Kids",
+      "logo": "/clients/sugar-kids.webp"
+    },
+    {
+      "name": "Sprint",
+      "logo": "/clients/sprint.webp"
+    },
+    {
+      "name": "Salvatore Mann",
+      "logo": "/clients/salvatore-mann.webp"
+    },
+    {
+      "name": "Milanos",
+      "logo": "/clients/milanos.webp"
+    },
+    {
+      "name": "Travel Basic",
+      "logo": "/clients/travel-basic.webp"
+    },
+    {
+      "name": "Tough Kids",
+      "logo": "/clients/tough-kids.webp"
+    },
+    {
+      "name": "Parisian",
+      "logo": "/clients/parisian.webp"
+    },
+    {
+      "name": "Grab",
+      "logo": "/clients/grab.webp"
+    }
+  ]
+}

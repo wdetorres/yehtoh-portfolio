@@ -1,0 +1,130 @@
+{
+  "stills": [
+    {
+      "title": "Mount Pinatubo",
+      "image": "/stills/pinatubo.webp",
+      "featured": true,
+      "alt": "A dirt road through golden grassland near Mount Pinatubo",
+      "note": "Gold grass meets a cool, hazy ridgeline. Even the clouds hold a little warmth."
+    },
+    {
+      "title": "SM Fashion Week",
+      "image": "/stills/fashion-week.webp",
+      "featured": true,
+      "alt": "Side light on a blond model at SM Fashion Week",
+      "note": "Cool gray sets off peach tones in the skin and jacket. White light traces the hair."
+    },
+    {
+      "title": "Lake Yambo",
+      "image": "/stills/yambo.webp",
+      "featured": true,
+      "alt": "Two men under a thatched roof at the edge of Lake Yambo",
+      "note": "The white shirt picks up the blue-green cast of the forest and lake."
+    },
+    {
+      "title": "Frangipani",
+      "image": "/stills/frangipani.webp",
+      "featured": true,
+      "alt": "White frangipani flowers against deep green leaves",
+      "note": "Pale pink edges soften the white petals against the dark green leaves."
+    },
+    {
+      "title": "Night crossing",
+      "image": "/stills/crossing.webp",
+      "featured": true,
+      "alt": "Three people waiting to cross a city street at night",
+      "note": "Blue light pools on the asphalt. A pinprick of red marks the crossing."
+    },
+    {
+      "title": "Buon Appetito",
+      "image": "/stills/trattoria.webp",
+      "featured": true,
+      "alt": "A warm red restaurant wall with a Buon Appetito sign",
+      "note": "Olive green cuts across the brick red and honey tones of the café wall."
+    },
+    {
+      "title": "Powder blue",
+      "image": "/stills/blue-shirt.webp",
+      "featured": true,
+      "alt": "A model in a blue shirt beneath a tree",
+      "note": "The dusty brown wall makes the shirt look cooler and the trousers brighter."
+    },
+    {
+      "title": "On the trail",
+      "image": "/stills/trail.webp",
+      "featured": true,
+      "alt": "A hiker facing the camera on the Pinatubo trail",
+      "note": "Sunlight draws the same warmth from the hiker’s cheek and ochre shirt."
+    },
+    {
+      "title": "Sunlit steps",
+      "image": "/stills/staircase.webp",
+      "featured": false,
+      "alt": "A woman in a gold skirt on a sunlit staircase",
+      "note": "The gold of the skirt spills into the stone and the yellow-green leaves."
+    },
+    {
+      "title": "Courtyard",
+      "image": "/stills/fountain.webp",
+      "featured": false,
+      "alt": "A fountain framed by foliage and a red brick arch",
+      "note": "Turquoise glaze bridges the red brick and the deep greens of the courtyard."
+    },
+    {
+      "title": "Balcony",
+      "image": "/stills/balcony.webp",
+      "featured": false,
+      "alt": "A woman looking out from an ornate brick balcony",
+      "note": "Terracotta and dark green frame a patch of pure white at the balcony door."
+    },
+    {
+      "title": "Studio red",
+      "image": "/stills/studio.webp",
+      "featured": false,
+      "alt": "Two models in red and white against a pale studio background",
+      "note": "Scarlet sequins catch the eye against cool whites and glossy blacks."
+    },
+    {
+      "title": "Brass reflection",
+      "image": "/stills/reflection.webp",
+      "featured": false,
+      "alt": "A portrait reflected in a curved brass surface",
+      "note": "Dark bronze fades to pale gold in a ring of light around the face."
+    },
+    {
+      "title": "Off duty",
+      "image": "/stills/car.webp",
+      "featured": false,
+      "alt": "A man in a dark jacket sitting beside a car",
+      "note": "The ivory collar stands out against the jacket and echoes the stripes on the car."
+    },
+    {
+      "title": "Window light",
+      "image": "/stills/party.webp",
+      "featured": false,
+      "alt": "A group of five people dressed in black at an event",
+      "note": "Blue shadows separate dark jackets from warm faces in the window light."
+    },
+    {
+      "title": "In the mirror",
+      "image": "/stills/mirror.webp",
+      "featured": false,
+      "alt": "Guests looking into a pink-framed mirror",
+      "note": "A streak of pink runs down the mirror and turns up again in the pen."
+    },
+    {
+      "title": "The reception",
+      "image": "/stills/friends.webp",
+      "featured": false,
+      "alt": "Three guests posing together at a reception",
+      "note": "The blue shirt breaks up the warm shades of ivory on either side."
+    },
+    {
+      "title": "Fragrance",
+      "image": "/stills/perfume.webp",
+      "featured": false,
+      "alt": "A woman testing a fragrance on a paper strip",
+      "note": "Against deep navy, a flash of gold draws the eye along the perfume strip."
+    }
+  ]
+}
