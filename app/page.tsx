@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Contact } from "./contact";
 import { Gallery } from "./gallery";
+import { Signature } from "./signature";
 
 const clients = [
   ["sm-store", "The SM Store"],
@@ -20,17 +21,21 @@ function Header() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <nav className="navigation" aria-label="Main">
-        <a className="brand flex items-center" href="#top" aria-label="Yehtoh home">
+      <nav className="wrap flex items-center justify-between" aria-label="Main">
+        <a
+          className="brand flex items-center"
+          href="#top"
+          aria-label="Vincent Ivan Resare, Yehtoh home"
+        >
           <Image
             alt=""
-            width={56}
-            height={56}
+            width={34}
+            height={34}
             src="/images/yehtoh.webp"
             unoptimized
             loading="eager"
           />
-          Yehtoh
+          <span>Vincent Ivan Resare</span>
         </a>
         <div className="nav-links flex items-center">
           <a href="#works">Works</a>
@@ -45,13 +50,11 @@ function Header() {
 function Clients() {
   return (
     <section id="clients" aria-labelledby="clients-heading">
-      <h2 id="clients-heading">Clients</h2>
-      <p className="clients-copy">
-        I’ve had the opportunity to work with a variety of brands, and I’m proud of every
-        collaboration.
-      </p>
-      <div className="bg-black">
-        <ul className="logos">
+      <h2 className="wrap" id="clients-heading">
+        Clients
+      </h2>
+      <div className="client-band">
+        <ul className="wrap logos">
           {clients.map(([slug, name]) => (
             <li key={slug} className="relative">
               <Image
@@ -69,49 +72,38 @@ function Clients() {
   );
 }
 
+const portrait = {
+  src: "/images/vincent.webp",
+  className: "object-cover",
+  fill: true,
+  sizes: "(max-width: 640px) 160vw, (max-width: 1440px) 100vw, 1440px",
+  quality: 85,
+};
+
 export default function Home() {
   return (
     <>
       <Header />
       <main id="main">
         <div className="opening relative">
-          <Image
-            src="/images/vincent.webp"
-            alt="Vincent smiling on a palm-lined city street"
-            className="object-cover"
-            fill
-            sizes="(max-width: 680px) 160vw, 100vw"
-            quality={85}
-            preload
-          />
+          <div className="portrait-backdrop">
+            <Image {...portrait} alt="" loading="eager" />
+          </div>
+          <div className="portrait-window">
+            <Image {...portrait} alt="Vincent smiling on a palm-lined city street" preload />
+          </div>
+          <Signature />
         </div>
-        <div className="intro text-center">
-          <h1>
-            I’m <strong>Vincent Ivan Resare</strong>, a&nbsp;video editor and colorist also
-            known as <strong>Yehtoh</strong>.
-          </h1>
-          <p>
+        <div className="wrap">
+          <p className="intro">
             For the past four years, I’ve helped clients turn raw footage and scattered ideas
             into stories. From the first cut to the final color, I want you to feel something
             when you watch.
           </p>
-        </div>
-        <section id="works" aria-labelledby="works-heading">
-          <h2 id="works-heading">Works</h2>
           <Gallery />
-        </section>
+        </div>
         <Clients />
         <Contact />
-        <div className="closing relative">
-          <Image
-            src="/images/city.webp"
-            alt="Vincent facing the skyline from an empty intersection"
-            className="object-cover"
-            fill
-            sizes="(max-width: 680px) 160vw, 100vw"
-            quality={85}
-          />
-        </div>
       </main>
     </>
   );

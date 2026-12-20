@@ -85,3 +85,100 @@ test("the page and the open gallery pass automated accessibility checks", async 
   await expect(page.getByRole("dialog")).toBeVisible();
   await check();
 });
+
+test("the opening spans the screen and leaves work visible at laptop and mobile sizes", async ({
+  page,
+  isMobile,
+}) => {
+  if (!isMobile) {
+    await page.setViewportSize({ width: 2560, height: 1440 });
+    const portrait = page.getByAltText(/Vincent smiling/);
+    const wide = await portrait.boundingBox();
+    expect(wide?.height).toBeLessThanOrEqual(450);
+    expect(wide?.width).toBeLessThanOrEqual(1440);
+    await page.setViewportSize({ width: 1280, height: 720 });
+  }
+  for (const selector of [".opening", ".client-band"]) {
+    const box = await page.locator(selector).boundingBox();
+    expect(box?.x).toBe(0);
+    expect(box?.width).toBe(await page.evaluate(() => document.documentElement.clientWidth));
+  }
+  await expect(page.getByRole("button", { name: /golden grassland/ })).toBeInViewport({
+    ratio: 0.25,
+  });
+});
+
+test("color samples only appear in the gallery and locate a point on the selected frame", async ({
+  page,
+  isMobile,
+}) => {
+  const frame = page.getByRole("button", { name: /SM Fashion Week/ });
+  await frame.focus();
+  if (!isMobile) await frame.hover();
+  await expect(page.locator("#works .palette")).toHaveCount(0);
+  await frame.press("Enter");
+
+  const viewer = page.getByRole("dialog");
+  const colors = viewer.getByRole("button", { name: /^Locate #/ });
+  await expect(colors).toHaveCount(5);
+  const marker = viewer.locator(".locator");
+  await expect(marker).toBeHidden();
+  const sample = colors.nth(2);
+  await expect(sample).toBeEnabled();
+  if (isMobile) {
+    await expect(viewer.getByText("Tap a color")).toBeVisible();
+    await sample.tap();
+    await expect(viewer.getByText("Tap to clear")).toBeVisible();
+  } else {
+    await sample.press("Enter");
+  }
+  await expect(sample).toHaveAttribute("aria-pressed", "true");
+  await expect(marker).toBeVisible();
+
+  const photo = await viewer.getByRole("img").boundingBox();
+  const pin = await marker.boundingBox();
+  if (!photo || !pin) throw new Error("Missing sample or photograph");
+  expect((pin.x + pin.width / 2 - photo.x) / photo.width).toBeCloseTo(0.54);
+  expect((pin.y + pin.height / 2 - photo.y) / photo.height).toBeCloseTo(0.31);
+
+  if (isMobile) await viewer.getByRole("button", { name: "RGB waveform" }).tap();
+  const trace = viewer.locator("canvas");
+  await expect(trace).toBeInViewport();
+  const tracePixels = () =>
+    trace.evaluate((node: HTMLCanvasElement) => {
+      const context = node.getContext("2d");
+      if (!context) throw new Error("Canvas unavailable");
+      const pixels = context.getImageData(0, 0, node.width, node.height);
+      return pixels.data.reduce(
+        (total, value, i) => (i % 4 === 3 && value > 0 ? total + 1 : total),
+        0,
+      );
+    });
+  const waveform = await tracePixels();
+  expect(waveform).toBeGreaterThan(10000);
+  if (isMobile) await viewer.getByRole("button", { name: "Color palette" }).tap();
+  await sample.press("Enter");
+  await expect(marker).toBeHidden();
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer.getByRole("heading", { name: "Lake Yambo" })).toBeVisible();
+  await expect(colors.first()).toBeEnabled();
+  expect(await tracePixels()).not.toEqual(waveform);
+  await page.keyboard.press("ArrowLeft");
+  await expect(viewer.getByRole("heading", { name: "SM Fashion Week" })).toBeVisible();
+});
+
+test("frame only mode keeps navigation available and restores the current frame's details", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: /frangipani/i }).click();
+  const viewer = page.getByRole("dialog");
+  await viewer.getByRole("button", { name: "Frame only" }).click();
+  await expect(viewer.locator("figcaption")).toBeHidden();
+  await expect(viewer.locator(".thumbnails")).toBeHidden();
+  await viewer.getByRole("button", { name: "Previous still" }).click();
+  await expect(viewer.getByRole("img", { name: /Lake Yambo/ })).toBeInViewport();
+  await viewer.getByRole("button", { name: "Show details" }).click();
+  await expect(viewer.getByRole("heading", { name: "Lake Yambo" })).toBeInViewport();
+  await expect(viewer.locator(".thumbnails [aria-current=true]")).toBeInViewport();
+  await expect(viewer.getByRole("button", { name: /^Locate #/ }).last()).toBeInViewport();
+});

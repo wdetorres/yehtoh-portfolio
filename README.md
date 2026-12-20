@@ -17,18 +17,29 @@ Open [localhost:3000](http://localhost:3000). The site uses local images and fon
 
 ## Implementation
 
-Next.js prerenders the page with the App Router. The image viewer is the only client component. It uses a native dialog for modal focus and Escape handling. The layout uses Tailwind CSS and custom responsive styles.
+Next.js prerenders the page with the App Router. The gallery is the only client-side feature. It uses a native dialog for modal focus and Escape handling. The layout uses Tailwind CSS and custom responsive styles.
 
-| Change                             | Files                              |
-| ---------------------------------- | ---------------------------------- |
-| Introduction and client list       | [app/page.tsx](app/page.tsx)       |
-| Still order and image descriptions | [app/stills.ts](app/stills.ts)     |
-| Viewer controls                    | [app/gallery.tsx](app/gallery.tsx) |
-| Contact links                      | [app/contact.tsx](app/contact.tsx) |
-| Typography and spacing             | [app/globals.css](app/globals.css) |
-| Fonts and link previews            | [app/layout.tsx](app/layout.tsx)   |
+| Change                            | Files                                      |
+| --------------------------------- | ------------------------------------------ |
+| Introduction and client list      | [app/page.tsx](app/page.tsx)               |
+| Still order, captions and samples | [app/stills.ts](app/stills.ts)             |
+| Viewer controls                   | [app/gallery.tsx](app/gallery.tsx)         |
+| Interactive color study           | [app/frame-study.tsx](app/frame-study.tsx) |
+| Waveform calculation              | [app/waveform.ts](app/waveform.ts)         |
+| Lightbox layout                   | [app/viewer.css](app/viewer.css)           |
+| Contact links                     | [app/contact.tsx](app/contact.tsx)         |
+| Typography and spacing            | [app/globals.css](app/globals.css)         |
+| Fonts and link previews           | [app/layout.tsx](app/layout.tsx)           |
 
-Save web-ready stills in `public/stills`. Each ID in the catalog matches a WebP filename without its extension. Featured portraits use 9∶16 framing and landscapes use 16∶9. Keep original exports outside the repository.
+Save web-ready stills in `public/stills`. Each ID in the catalog matches a WebP filename without its extension. Featured portraits use 9∶16 framing and landscapes use 16∶9. The two featured rows pair portraits with stacked landscapes. Keep original exports outside the repository.
+
+### Color studies
+
+Only the opened still shows its palette. Each of the five swatches maps to a point on the full frame. Hover or focus to preview a sample, select to pin it and select again to clear it. **Frame only** hides the details and thumbnail strip.
+
+When replacing a frame, update its caption and sample points in the catalog. Coordinates are percentages from the top left. Read the hex values from the final WebP and order them from dark to light. The RGB waveform is drawn locally from a reduced copy of that image. Horizontal position follows the shot from left to right, vertical position shows channel levels, and brightness indicates how often each level occurs.
+
+The [Yehtoh wordmark](app/signature.tsx) draws once on page load. Visitors who prefer reduced motion see the completed lettering immediately.
 
 ## Checks
 
